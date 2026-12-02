@@ -1153,7 +1153,7 @@
                     <div id="stat-goal-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
                 </div>
             </button>
-            <span id="local-save-status" role="status" class="font-medium"></span>
+            <button type="button" onclick="openRecoveryHistory()" title="Document version history" aria-label="Document version history" class="p-1.5"><i data-lucide="history" class="w-4 h-4"></i></button><span id="local-save-status" role="status" class="font-medium"></span>
             <span id="stat-chars" class="hidden sm:inline">0 characters</span>
             <span id="stat-reading" class="hidden md:inline">0 min read</span>
         </div>
@@ -1182,6 +1182,12 @@
     </footer>
 
     <!-- ==================== MODALS ==================== -->
+    <dialog id="recovery-dialog" style="width:min(92vw,480px);max-height:80vh;overflow:auto;padding:20px;border:1px solid #cbd5e1;border-radius:6px;background:white;color:#1f2937">
+      <h2 style="font-weight:600">Document version history</h2><p>Local recovery snapshots. Restore creates a separate copy.</p>
+      <button type="button" onclick="manualRecoveryCheckpoint()">Create checkpoint</button>
+      <div id="recovery-versions"></div><p id="recovery-message" role="status"></p>
+      <button type="button" onclick="document.getElementById('recovery-dialog').close()">Close</button>
+    </dialog>
     <!-- Insert Link Modal -->
     <div id="link-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-sm p-5 space-y-4">
@@ -2041,6 +2047,34 @@
             renderDocumentsList();
         }
 
+        function openRecoveryHistory(){
+            const dialog=document.getElementById('recovery-dialog');
+            const root=document.getElementById('recovery-versions');root.replaceChildren();
+            const doc=documents.find(d=>d.id===activeDocId);if(!doc)return;
+            try{
+                const list=JSON.parse(localStorage.getItem('lumina-doc-recovery:'+doc.id)||'[]');
+                for(const entry of list){
+                    const row=document.createElement('div'),label=document.createElement('span'),button=document.createElement('button');
+                    label.textContent=new Date(entry.date).toLocaleString()+' — '+String(entry.document.title||'Untitled')+' ';
+                    button.textContent='Restore as copy';button.onclick=async()=>{
+                        if(!confirm('Create a separate document from this version?'))return;
+                        saveCurrentDocument();
+                        const copy=normalizeDocumentRecord({...entry.document,id:'doc_'+crypto.randomUUID(),title:String(entry.document.title||'Untitled')+' (recovered)',updatedAt:Date.now()});
+                        if(!copy)return;
+                        documents.unshift(copy);openDocument(copy.id);await persistWorkspace(copy);dialog.close();
+                    };row.style.padding='10px 0';row.append(label,button);root.append(row);
+                }
+                if(!list.length)root.textContent='No recovery snapshots yet.';
+            }catch(e){root.textContent='Recovery history could not be read.';}
+            if(!dialog.open)dialog.showModal();
+        }
+        function manualRecoveryCheckpoint(){
+            try{saveCurrentDocument();const doc=documents.find(d=>d.id===activeDocId);if(!doc)return;
+                const key='lumina-doc-recovery:'+doc.id,list=JSON.parse(localStorage.getItem(key)||'[]');
+                localStorage.setItem(key,JSON.stringify([{date:Date.now(),document:JSON.parse(JSON.stringify(doc))},...list].slice(0,5)));
+                openRecoveryHistory();document.getElementById('recovery-message').textContent='Checkpoint saved.';
+            }catch(e){document.getElementById('recovery-message').textContent='Checkpoint failed. Export a backup.';}
+        }
         function saveDocumentRecovery(doc) {
             if (!doc || !doc.id) return;
             try {
