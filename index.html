@@ -4,64 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Write documents, build presentations, and organize PDFs in one workspace.">
-  <meta name="theme-color" content="#4338b5">
+  <meta name="theme-color" content="#173d58">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Lumina Docs — Write, present, and organize</title>
   <link rel="icon" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./lumina-design.css?v=readable-1">
-  <link rel="stylesheet" href="./home.css?v=bento-4">
-  <script defer src="./home.js?v=bento-3"></script>
+  <link rel="stylesheet" href="./home.css?v=45">
+  <script defer src="./home.js?v=45"></script>
   <script defer src="./vendor/lucide-1.79.0.min.js"></script>
   <script defer src="./lumina-design.js"></script>
 </head>
-<body class="lumina-app lumina-home">
-  <a class="home-skip" href="#main">Skip to content</a>
-  <div class="bento-header">
-    <div class="bento-announcement">Local workspace · Your files stay in this browser</div>
-    <header class="bento-bar">
-      <a class="bento-brand" href="./" aria-label="Lumina Docs home">lumina<span>.</span></a>
-    </header>
-  </div>
-  <nav class="home-quick-nav" aria-label="Tools">
-    
-    <a href="./workspace.html"><i data-lucide="layout-grid" aria-hidden="true"></i>Workspace</a>
-    <a href="./docs.html"><i data-lucide="file-text" aria-hidden="true"></i>Docs</a>
-    <a href="./slides.html"><i data-lucide="presentation" aria-hidden="true"></i>Slides</a>
-    <a href="./data.html"><i data-lucide="table" aria-hidden="true"></i>Data</a>
-    <a href="./pdf-tools.html"><i data-lucide="files" aria-hidden="true"></i>PDF Tools</a>
-  </nav>
-  <main id="main" class="home-main" tabindex="-1">
-    <div class="home-heading"><h1>Your work, in one place.</h1><a href="./docs.html?new=thesis">Start a thesis</a><a href="./docs.html?new=india-csu">Indian Dermatology Thesis</a><a href="./studio.html?workspace=research">Research Studio</a><a href="./studio.html?workspace=analysis">Analytics Studio</a><a href="./studio.html?workspace=presentation">Presentation Studio</a><a href="./studio.html?workspace=clinical">Clinical Tools</a><a href="./studio.html?workspace=security">Research Backups</a></div>
-    <div class="bento-grid">
-      <section class="bento-hero" aria-label="Explore Lumina">
-        <div class="bento-slides" tabindex="0" aria-label="Swipe or use the arrow keys to explore">
-          <article class="bento-slide bento-slide-1" aria-label="Workspace">
-            <div class="bento-copy"><span class="bento-label"><i data-lucide="layout-grid" aria-hidden="true"></i>Workspace</span><h2>Your files, ready to pick up.</h2><p>Keep documents, decks, and backups together.</p><a class="bento-button" href="./workspace.html">Open Workspace</a></div>
-            <div class="bento-art" aria-hidden="true"><div class="bento-paper"><span></span><span></span><span></span></div><div class="bento-window"><i data-lucide="layout-grid"></i></div></div>
-          </article>
-          <article class="bento-slide bento-slide-2" aria-label="Docs">
-            <div class="bento-copy"><span class="bento-label"><i data-lucide="file-text" aria-hidden="true"></i>Docs</span><h2>Make room for your next draft.</h2><p>Write, review, and export your documents.</p><a class="bento-button" href="./docs.html">Open Docs</a></div>
-            <div class="bento-art" aria-hidden="true"><div class="bento-paper"><span></span><span></span><span></span></div><div class="bento-window"><i data-lucide="file-text"></i></div></div>
-          </article>
-          <article class="bento-slide bento-slide-3" aria-label="Slides">
-            <div class="bento-copy"><span class="bento-label"><i data-lucide="presentation" aria-hidden="true"></i>Slides</span><h2>Give your ideas a stage.</h2><p>Build presentations with editable templates and speaker notes.</p><a class="bento-button" href="./slides.html">Open Slides</a></div>
-            <div class="bento-art" aria-hidden="true"><div class="bento-paper"><span></span><span></span><span></span></div><div class="bento-window"><i data-lucide="presentation"></i></div></div>
-          </article>
-          <article class="bento-slide bento-slide-4" aria-label="Data">
-            <div class="bento-copy"><span class="bento-label"><i data-lucide="table" aria-hidden="true"></i>Data</span><h2>Find the story in your data.</h2><p>Filter CSVs, calculate columns, and build charts.</p><a class="bento-button" href="./data.html">Open Data</a></div>
-            <div class="bento-art" aria-hidden="true"><div class="bento-paper"><span></span><span></span><span></span></div><div class="bento-window"><i data-lucide="table"></i></div></div>
-          </article>
-        </div>
-        <div class="bento-pagination" aria-label="Choose a feature">
-          <button type="button" aria-label="Show Workspace" aria-current="true"></button><button type="button" aria-label="Show Docs"></button><button type="button" aria-label="Show Slides"></button><button type="button" aria-label="Show Data"></button>
-        </div>
-      </section>
-      <a class="bento-tile bento-doc" href="./docs.html?new=blank"><i data-lucide="file-text" aria-hidden="true"></i><div><h2>New document</h2><p>Start with a blank page.</p></div></a>
-      <a class="bento-tile bento-deck" href="./slides.html"><i data-lucide="presentation" aria-hidden="true"></i><div><h2>Slides</h2><p>Build a presentation.</p></div></a>
-      <a class="bento-tile bento-pdf" href="./pdf-tools.html"><i data-lucide="files" aria-hidden="true"></i><div><h2>PDF tools</h2><p>Merge, reorder, and convert.</p></div></a>
-    </div>
-  </main>
-</body>
+<body class="lumina-app lumina-home task-home"><a class="home-skip" href="#main">Skip to content</a><header class="task-header"><a href="./" class="task-brand">lumina.</a><span>Academic workspace</span><a href="./workspace.html">My files</a></header><main id="main" class="task-main" tabindex="-1"><div class="task-intro"><p class="task-kicker">YOUR ACADEMIC WORKSPACE</p><h1>What would you like to do?</h1><p>Write, research, analyse and prepare your academic work in one place.</p></div><div class="task-grid"><a class="task-card" href="./docs.html"><i data-lucide="file-plus" aria-hidden="true"></i><h2>Write a document</h2><p>Thesis, reports and manuscripts</p><span aria-hidden="true">→</span></a><a class="task-card" href="./studio.html?workspace=research#protocol"><i data-lucide="microscope" aria-hidden="true"></i><h2>Start research</h2><p>Protocol, methodology and ethics</p><span aria-hidden="true">→</span></a><a class="task-card" href="./studio.html?workspace=analysis"><i data-lucide="chart-column" aria-hidden="true"></i><h2>Analyse data</h2><p>Statistics and scientific graphs</p><span aria-hidden="true">→</span></a><a class="task-card" href="./studio.html?workspace=presentation"><i data-lucide="presentation" aria-hidden="true"></i><h2>Create a presentation</h2><p>Clinical posters, CME and Canva exports</p><span aria-hidden="true">→</span></a><a class="task-card" href="./studio.html?workspace=research#literature"><i data-lucide="library" aria-hidden="true"></i><h2>Review literature</h2><p>Evidence, references and screening</p><span aria-hidden="true">→</span></a><a class="task-card" href="./studio.html?workspace=research#projects"><i data-lucide="folder-open" aria-hidden="true"></i><h2>My projects</h2><p>Open and manage research projects</p><span aria-hidden="true">→</span></a></div><section class="task-recent"><h2>Saved research projects</h2><ul id="recentResearch"></ul><a href="./studio.html?workspace=research#projects">Manage projects</a></section><section class="task-other"><h2>Other tools</h2><nav aria-label="Other tools"><a href="./docs.html?new=thesis">Dissertation template</a><a href="./pdf-tools.html">PDF tools</a><a href="./data.html">Data tables</a><a href="./slides.html">Legacy slides</a><a href="./studio.html?workspace=clinical">Clinical tools</a><a href="./studio.html?workspace=security">Backups</a><a href="./docs.html?new=india-csu">Example thesis</a></nav></section><footer>Local-first workspace · Do not store identifiable patient data in unvalidated tools.</footer></main></body>
 </html>
