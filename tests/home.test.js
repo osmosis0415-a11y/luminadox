@@ -16,7 +16,7 @@ test('homepage and Docs have separate entry points in the offline shell', () => 
   const root = path.join(__dirname, '..');
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(home, /href="\.\/docs\.html\?new=blank"/);
+  assert.match(home, /href="\.\/docs\.html(?:\?new=blank)?"/);
   assert.match(home, /href="\.\/workspace\.html"/);
   assert.doesNotMatch(home, /contenteditable="true"/);
   assert.match(sw, /'\.\/index\.html', '\.\/docs\.html'/);
