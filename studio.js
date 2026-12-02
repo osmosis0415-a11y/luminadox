@@ -148,3 +148,17 @@ $('projectimportRun').onclick=async()=>{try{let file=$('projectimport').files[0]
 const previousNewProject=$('newproject').onclick;$('newproject').onclick=()=>{let old=state;previousNewProject();if(state!==old)setActiveProject('');};
 if(activeProjectName&&!Object.hasOwn(projects,activeProjectName))setActiveProject('');else activeProjectLabel();
 const requestedProject=new URLSearchParams(location.search).get('project');if(requestedProject&&Object.hasOwn(projects,requestedProject)){$('projectlist').value=requestedProject;if(requestedProject!==activeProjectName&&confirm('Open '+requestedProject+'? Unsaved changes will be replaced.'))openNamedProject(requestedProject);}
+
+const recoveryKey='lumina-project-recovery-v1';
+let recoveryTimer=null;
+function recoveryRead(){try{return JSON.parse(localStorage.getItem(recoveryKey)||'{}')||{};}catch(e){return {};}}
+function recoveryList(){let root=$('projectVersions');root.replaceChildren();let all=recoveryRead();for(const v of (Object.hasOwn(all,activeProjectName)?all[activeProjectName]:[])){let o=document.createElement('option');o.value=v.id;o.textContent=new Date(v.date).toLocaleString();root.append(o);}}
+function checkpoint(name,data,force=false){if(!name)return;let all=recoveryRead(),list=Object.hasOwn(all,name)?all[name]:[],serialized=JSON.stringify(data);if(list[0]&&JSON.stringify(list[0].data)===serialized)return;if(!force&&list[0]&&Date.now()-list[0].date<300000)return;let next={...all,[name]:[{id:String(Date.now()),date:Date.now(),data:JSON.parse(serialized)},...list].slice(0,5)};localStorage.setItem(recoveryKey,JSON.stringify(next));}
+function autoProjectSave(){if(!$('projectAuto').checked||!activeProjectName||!Object.hasOwn(projects,activeProjectName))return;try{capture();let name=activeProjectName;if(JSON.stringify(projects[name])!==JSON.stringify(state)){checkpoint(name,projects[name]);writeProject(name,state);persist();recoveryList();$('projectRecoveryStatus').textContent='Auto-saved '+new Date().toLocaleTimeString();}}catch(e){$('projectRecoveryStatus').textContent='Automatic save failed. Export a project backup.';}}
+function scheduleProjectSave(){clearTimeout(recoveryTimer);recoveryTimer=setTimeout(autoProjectSave,1200);}
+document.addEventListener('input',scheduleProjectSave);document.addEventListener('change',scheduleProjectSave);document.addEventListener('click',scheduleProjectSave);
+const recoveryActive=setActiveProject;setActiveProject=function(name){clearTimeout(recoveryTimer);recoveryActive(name);recoveryList();};
+$('projectAuto').checked=localStorage.getItem('lumina-project-autosave')!=='off';$('projectAuto').onchange=()=>{localStorage.setItem('lumina-project-autosave',$('projectAuto').checked?'on':'off');};
+$('projectCheckpoint').onclick=()=>{try{if(!activeProjectName)throw Error('Save a named project first.');capture();checkpoint(activeProjectName,state,true);recoveryList();$('projectRecoveryStatus').textContent='Recovery snapshot available.';}catch(e){$('projectRecoveryStatus').textContent=e.message;}};
+$('projectRestore').onclick=()=>{try{let name=activeProjectName,all=recoveryRead(),v=(Object.hasOwn(all,name)?all[name]:[]).find(x=>x.id===$('projectVersions').value);if(!v||!confirm('Restore this version? Current work will be kept as a recovery snapshot.'))return;capture();checkpoint(name,state,true);writeProject(name,v.data);openNamedProject(name);recoveryList();$('projectRecoveryStatus').textContent='Previous version restored.';}catch(e){$('projectRecoveryStatus').textContent='Restore failed: '+e.message;}};
+recoveryList();
