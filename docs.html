@@ -1919,6 +1919,7 @@
             return parsed.body.innerHTML;
         }
 
+        function normalizeAcademicFormatting(raw){if(!raw||typeof raw!=='object')return null;const font=['Times New Roman','Arial','Calibri'].includes(raw.font)?raw.font:'Times New Roman';const size=Number(raw.size),m=String(raw.margins||'').split(',').map(Number);return {font,size:Number.isFinite(size)&&size>=8&&size<=24?size:12,spacing:['1','1.5','2'].includes(String(raw.spacing))?String(raw.spacing):'1.5',margins:m.length===4&&m.every(x=>Number.isFinite(x)&&x>=1&&x<=5)?m.join(','):'2.54,2.54,2.54,3.81'};}
         function normalizeDocumentRecord(raw) {
             if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
             const safeId = value => /^[A-Za-z0-9_-]{1,80}$/.test(String(value || '')) ? String(value) : `doc_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
@@ -1939,7 +1940,7 @@
                 lineSpacing: ['1','1.15','1.5','1.75','2','2.0'].includes(String(raw.lineSpacing)) ? String(raw.lineSpacing) : '1.75',
                 runningHeader: String(raw.runningHeader || '').slice(0,300),
                 marginStyle: raw.marginStyle === 'standard' ? 'standard' : 'binding',
-                researchProject: String(raw.researchProject || '').slice(0,300), updatedAt: Number(raw.updatedAt) || Date.now(), lastEditedByDevice: String(raw.lastEditedByDevice || '').slice(0,100)
+                formatting: normalizeAcademicFormatting(raw.formatting), researchProject: String(raw.researchProject || '').slice(0,300), updatedAt: Number(raw.updatedAt) || Date.now(), lastEditedByDevice: String(raw.lastEditedByDevice || '').slice(0,100)
             };
         }
 
@@ -2040,7 +2041,7 @@
                     if(draft && Array.isArray(draft.sections)){
                         const esc=v=>String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
                         const paragraphs=v=>esc(v||'[Complete using verified information]').split(/\n/).map(x=>'<p>'+x+'</p>').join('');
-                        const newDoc={id:'doc_'+Date.now(),title:String(draft.title),content:'<h1>'+esc(draft.title)+'</h1>'+paragraphs([draft.type,draft.authors,draft.institution].filter(Boolean).join('\n'))+draft.sections.filter(([k])=>k!=='References'||!draft.references?.length).map(([k,v])=>'<h2>'+esc(k)+'</h2>'+paragraphs(v)).join(''),citations:(draft.references||[]).map(p=>({id:'cit_'+crypto.randomUUID(),author:String(p.author||''),title:String(p.title||''),year:String(p.year||''),source:String(p.journal||''),url:String(p.doi||'')})),comments:[],citationStyle:'Vancouver',wordGoal:0,lineSpacing:'1.5',updatedAt:Date.now(),researchProject:draft.project};
+                        const newDoc={id:'doc_'+Date.now(),title:String(draft.title),content:'<h1>'+esc(draft.title)+'</h1>'+paragraphs([draft.type,draft.degree,draft.department,draft.authors,draft.institution,draft.year].filter(Boolean).join('\n'))+draft.sections.filter(([k])=>k!=='References'||!draft.references?.length).map(([k,v])=>'<h2>'+esc(k)+'</h2>'+paragraphs(v)).join(''),citations:(draft.references||[]).map(p=>({id:'cit_'+crypto.randomUUID(),author:String(p.author||''),title:String(p.title||''),year:String(p.year||''),source:String(p.journal||''),url:String(p.doi||'')})),comments:[],citationStyle:'Vancouver',wordGoal:0,lineSpacing:'1.5',updatedAt:Date.now(),researchProject:draft.project,formatting:normalizeAcademicFormatting(draft.formatting)};if(newDoc.formatting)newDoc.lineSpacing=newDoc.formatting.spacing;
                         documents.unshift(newDoc);openDocument(newDoc.id);if(newDoc.citations.length)insertOrUpdateBibliography(true);persistWorkspace(newDoc);localStorage.removeItem('lumina-academic-transfer');
                     }
                 }catch(e){showToast('Academic draft transfer failed');}
@@ -2272,6 +2273,7 @@
             titleInput.value = doc.title;
             editor.innerHTML = doc.content;
             editor.style.lineHeight = doc.lineSpacing;
+            editor.style.fontFamily=doc.formatting?.font||'';editor.style.fontSize=doc.formatting?doc.formatting.size+'pt':'';
             document.getElementById('line-spacing').value = doc.lineSpacing;
             document.getElementById('citation-style-select').value = doc.citationStyle;
 
@@ -3762,7 +3764,7 @@
             const headerSafe = (doc?.runningHeader || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
             styleEl.textContent = `
                 @page {
-                    margin: 1in 1in 1in ${leftMargin};
+                    margin: ${doc?.formatting ? doc.formatting.margins.split(',').map(x=>x+'cm').join(' ') : '1in 1in 1in '+leftMargin};
                     @top-right {
                         content: "${headerSafe}";
                         font-family: 'Times New Roman', Times, serif;
