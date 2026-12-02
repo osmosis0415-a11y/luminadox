@@ -2024,6 +2024,17 @@
                 }
             }
             if (params.get('new') === 'blank') createNewDocument();
+            if (params.get('new') === 'academic-transfer') {
+                try {
+                    const draft=JSON.parse(localStorage.getItem('lumina-academic-transfer')||'null');
+                    if(draft && Array.isArray(draft.sections)){
+                        const esc=v=>String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+                        const paragraphs=v=>esc(v||'[Complete using verified information]').split(/\n/).map(x=>'<p>'+x+'</p>').join('');
+                        const newDoc={id:'doc_'+Date.now(),title:String(draft.title),content:'<h1>'+esc(draft.title)+'</h1>'+paragraphs([draft.type,draft.authors,draft.institution].filter(Boolean).join('\n'))+draft.sections.map(([k,v])=>'<h2>'+esc(k)+'</h2>'+paragraphs(v)).join(''),citations:[],comments:[],citationStyle:'Vancouver',wordGoal:0,lineSpacing:'1.5',updatedAt:Date.now(),researchProject:draft.project};
+                        documents.unshift(newDoc);persistWorkspace(newDoc);openDocument(newDoc.id);localStorage.removeItem('lumina-academic-transfer');
+                    }
+                }catch(e){showToast('Academic draft transfer failed');}
+            }
             if (params.get('new') === 'thesis') createMedicalPgThesisTemplate();
             if (params.get('new') === 'india-csu') createIndianDermatologyThesis();
             if (requestedVersion || params.has('new')) history.replaceState(null, '', location.pathname);
