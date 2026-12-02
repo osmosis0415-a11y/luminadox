@@ -59,10 +59,13 @@ const assert=require('node:assert/strict');
     await page.locator('#project').fill('synthetic-qa');
     await page.locator('#password').fill('synthetic-test-passphrase');
     await page.locator('#unlock').click();
+    await page.locator('#work').waitFor({state:'visible'});
+    await page.getByText('Advanced variable format',{exact:true}).click();
     await page.locator('#dictionary').waitFor({state:'visible'});
     await page.locator('#dictionary').fill(JSON.stringify([{key:'age',label:'Age',type:'number',min:18,max:100,required:true}]));
     await page.locator('#schema').click();
     await page.waitForFunction(()=>!document.querySelector('#schema').disabled);
+    await page.getByText('Paste AI-extracted JSON',{exact:true}).click();
     await page.locator('#incoming').fill(JSON.stringify([{studyId:'TEST-001',visit:'baseline',values:{age:35}}]));
     await page.locator('#preview').click();
     await page.locator('#verified').check();
@@ -77,6 +80,24 @@ const assert=require('node:assert/strict');
     await page.locator('#chart').getByText('TEST-001').waitFor();
     assert.deepEqual(errors,[]);
    }
+   await page.goto(base+'my-thesis.html');
+   await page.locator('#thesisName').fill('Synthetic project QA');
+   await page.locator('#openPlan').click();
+   await page.locator('#mpDiscipline').fill('Dermatology');
+   await page.locator('#mpQuestion').fill('Synthetic research question');
+   await page.locator('#mpSave').click();
+   assert.match(await page.locator('#mpStatus').textContent(),/Saved/);
+   await page.getByText('Check topic feasibility and budget',{exact:true}).click();
+   await page.locator('#feCalculate').click();
+   assert.match(await page.locator('#feOutput').textContent(),/142; recruitment months: 5/);
+   await page.locator('#chapterText').fill('Synthetic introduction');
+   await page.locator('#chapter').selectOption('Results');
+   await page.locator('#chapter').selectOption('Introduction');
+   assert.equal(await page.locator('#chapterText').inputValue(),'Synthetic introduction');
+   await page.reload();
+   await page.locator('#resumePlan').click();
+   assert.equal(await page.locator('#mpQuestion').inputValue(),'Synthetic research question');
+   assert.deepEqual(errors,[]);
    await context.close();
   }
  }finally{if(browser)await browser.close();server.kill();}
