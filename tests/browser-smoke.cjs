@@ -144,6 +144,14 @@ const assert=require('node:assert/strict');
    await page.locator('#preparation summary').click();
    assert.match(await page.locator('#evList').textContent(),/42 of 100/);
    assert.match(await page.locator('#mapList').textContent(),/Proportion and CI/);
+   await page.locator('#dissertation summary').click();
+   await page.locator('#disAbstract').fill('Synthetic abstract');
+   await page.locator('#disReview').click();
+   assert.match(await page.locator('#disReport').textContent(),/University formatting not verified/);
+   await page.locator('#disBuild').click();
+   assert.match(await page.locator('#disPreview').inputValue(),/Synthetic introduction/);
+   assert.match(await page.locator('#disPreview').inputValue(),/Synthetic abstract/);
+   assert.match(await page.locator('#disPreview').inputValue(),/DRAFT/);
    assert.deepEqual(errors,[]);
    await context.close();
   }
