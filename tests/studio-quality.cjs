@@ -1,0 +1,11 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const html=fs.readFileSync('studio.html','utf8'),js=fs.readFileSync('studio.js','utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,ids.length,'Duplicate IDs');
+for(const m of js.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),'Missing element: '+m[1]);
+for(const m of html.matchAll(/<script[^>]+src="([^"]+)"/g))if(!m[1].includes('://'))assert.ok(fs.existsSync(m[1].split('?')[0]),'Missing script: '+m[1]);
+const groups=js.match(/const workspaceGroups=([^;]+);/);
+assert.ok(groups,'Workspace groups missing');
+const config=require('node:vm').runInNewContext('('+groups[1]+')');
+for(const group of Object.values(config))for(const id of group)assert.ok(ids.includes(id),'Missing workspace section: '+id);
+console.log('Studio integration checks passed');
