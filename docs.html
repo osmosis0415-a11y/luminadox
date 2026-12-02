@@ -2030,9 +2030,18 @@
             renderDocumentsList();
         }
 
+        function saveDocumentRecovery(doc) {
+            if (!doc || !doc.id) return;
+            try {
+                const key='lumina-doc-recovery:'+doc.id;
+                const list=JSON.parse(localStorage.getItem(key)||'[]');
+                if(list[0] && (Date.now()-list[0].date<300000 || list[0].document.content===doc.content))return;
+                localStorage.setItem(key,JSON.stringify([{date:Date.now(),document:JSON.parse(JSON.stringify(doc))},...list].slice(0,5)));
+            } catch(error) { console.warn('Document recovery snapshot unavailable',error); }
+        }
         async function persistWorkspace(targetDoc = null) {
             const docToSave = targetDoc || documents.find(d => d.id === activeDocId);
-            if (docToSave) docToSave.lastEditedByDevice = DEVICE_SESSION_ID;
+            if (docToSave) { docToSave.lastEditedByDevice = DEVICE_SESSION_ID; saveDocumentRecovery(docToSave); }
             const saved = await saveToLocalCache();
             if (docToSave && documents.includes(docToSave)) {
                 try {
