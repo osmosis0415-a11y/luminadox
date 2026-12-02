@@ -471,6 +471,13 @@ if (typeof document !== 'undefined') {
     } finally { button.disabled = false; }
   });
 
+  function hubURL(value,source=false){const u=new URL(value.trim());if(u.protocol!=='https:'||u.username||u.password)throw new Error('Use a valid HTTPS address.');if(source&&!['slideshare.net','www.slideshare.net'].includes(u.hostname))throw new Error('Enter a SlideShare presentation URL.');return u.href;}
+  function hubAction(fn){try{fn();el('hubStatus').textContent='';}catch(e){el('hubStatus').textContent=e.message;}}
+  el('hubFind').onclick=()=>hubAction(()=>{const q=el('hubSearch').value.trim();if(!q)throw new Error('Enter a topic.');window.open('https://www.slideshare.net/search?q='+encodeURIComponent(q),'_blank','noopener,noreferrer');});
+  el('hubOpen').onclick=()=>hubAction(()=>window.open(hubURL(el('hubSource').value,true),'_blank','noopener,noreferrer'));
+  el('hubDownload').onclick=()=>hubAction(()=>{hubURL(el('hubSource').value,true);const target=hubURL(el('hubDownloader').value);if(confirm('Open this external downloader? Use only permitted downloads.'))window.open(target,'_blank','noopener,noreferrer');});
+  el('hubCite').onclick=()=>hubAction(()=>{const source=hubURL(el('hubSource').value,true),credit=el('hubCredit').value.trim()||'SlideShare reference';const slide=deck.slides[active];const note=[slide.notes,credit+' — '+source+' (accessed '+new Date().toISOString().slice(0,10)+')'].filter(Boolean).join('\n');if(note.length>5000)throw new Error('Slide notes exceed the length limit.');slide.notes=note;save();render();});
+  el('hubPptx').onclick=()=>el('pptx-import').click();
   async function initialize() {
     if (versionId) {
       try {
