@@ -54,6 +54,29 @@ const assert=require('node:assert/strict');
     assert.equal(await page.locator('#slide-list li').count(),30);
    }
    assert.deepEqual(errors,[]);
+   if(viewport.width===1440){
+    await page.goto(base+'clinical-research.html');
+    await page.locator('#project').fill('synthetic-qa');
+    await page.locator('#password').fill('synthetic-test-passphrase');
+    await page.locator('#unlock').click();
+    await page.locator('#dictionary').waitFor({state:'visible'});
+    await page.locator('#dictionary').fill(JSON.stringify([{key:'age',label:'Age',type:'number',min:18,max:100,required:true}]));
+    await page.locator('#schema').click();
+    await page.waitForFunction(()=>!document.querySelector('#schema').disabled);
+    await page.locator('#incoming').fill(JSON.stringify([{studyId:'TEST-001',visit:'baseline',values:{age:35}}]));
+    await page.locator('#preview').click();
+    await page.locator('#verified').check();
+    await page.locator('#reviewer').fill('QA');
+    await page.locator('#approve').click();
+    await page.locator('#chart').getByText('TEST-001').waitFor();
+    const stored=await page.evaluate(()=>localStorage.getItem('lumina-clinical-v1:synthetic-qa'));
+    assert(!stored.includes('TEST-001'));
+    await page.locator('#lock').click();
+    await page.locator('#password').fill('synthetic-test-passphrase');
+    await page.locator('#unlock').click();
+    await page.locator('#chart').getByText('TEST-001').waitFor();
+    assert.deepEqual(errors,[]);
+   }
    await context.close();
   }
  }finally{if(browser)await browser.close();server.kill();}
