@@ -190,3 +190,6 @@
 @media print {
   .lumina-skip { display: none; }
 }
+
+/* Minimal surfaces override legacy decorative Bento styling without removing layout safeguards. */
+@media screen{.lumina-bento,.lumina-bento-docs{--bento-radius:4px;--bento-gap:8px;--bento-pad:12px;--bento-blue:var(--lumina-surface);--bento-lavender:var(--lumina-bg);--bento-stone:var(--lumina-surface)}.lumina-bento :is(.bento-feature,.workspace-hero,.pdf-intro,.organizer-intro){background:var(--lumina-surface);min-height:0}.lumina-bento :is(.lumina-shell-inner,.workspace-create>a,.workspace-create>button,.workspace-create>label,.pdf-shortcut){border-radius:4px}.lumina-bento-docs .docs-bento-workspace{margin:0;gap:0}}
