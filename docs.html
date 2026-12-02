@@ -1153,7 +1153,7 @@
                     <div id="stat-goal-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
                 </div>
             </button>
-            <button type="button" onclick="openRecoveryHistory()" title="Document version history" aria-label="Document version history" class="p-1.5"><i data-lucide="history" class="w-4 h-4"></i></button><span id="local-save-status" role="status" class="font-medium"></span>
+            <button type="button" onclick="openAcademicTools()" title="Academic document tools" aria-label="Academic document tools" class="p-1.5"><i data-lucide="list" class="w-4 h-4"></i></button><button type="button" onclick="openRecoveryHistory()" title="Document version history" aria-label="Document version history" class="p-1.5"><i data-lucide="history" class="w-4 h-4"></i></button><span id="local-save-status" role="status" class="font-medium"></span>
             <span id="stat-chars" class="hidden sm:inline">0 characters</span>
             <span id="stat-reading" class="hidden md:inline">0 min read</span>
         </div>
@@ -1182,7 +1182,11 @@
     </footer>
 
     <!-- ==================== MODALS ==================== -->
-    <dialog id="recovery-dialog" style="width:min(92vw,480px);max-height:80vh;overflow:auto;padding:20px;border:1px solid #cbd5e1;border-radius:6px;background:white;color:#1f2937">
+    <dialog id="academic-tools-dialog" style="width:min(92vw,480px);padding:20px;border:1px solid #cbd5e1;border-radius:6px;background:white;color:#1f2937">
+<h2>Academic document tools</h2><p>Refresh generated lists after editing. Page numbers require final pagination.</p>
+<div style="display:grid;gap:10px;margin:12px 0"><button type="button" onclick="refreshAcademicLists()">Update contents and caption lists</button><button type="button" onclick="insertOrUpdateBibliography()">Update bibliography</button><button type="button" onclick="openResearchProject()">Open linked research project</button></div>
+<p id="academic-tools-status" role="status"></p><button type="button" onclick="document.getElementById('academic-tools-dialog').close()">Close</button></dialog>
+<dialog id="recovery-dialog" style="width:min(92vw,480px);max-height:80vh;overflow:auto;padding:20px;border:1px solid #cbd5e1;border-radius:6px;background:white;color:#1f2937">
       <h2 style="font-weight:600">Document version history</h2><p>Local recovery snapshots. Restore creates a separate copy.</p>
       <button type="button" onclick="manualRecoveryCheckpoint()">Create checkpoint</button>
       <div id="recovery-versions"></div><p id="recovery-message" role="status"></p>
@@ -1935,7 +1939,7 @@
                 lineSpacing: ['1','1.15','1.5','1.75','2','2.0'].includes(String(raw.lineSpacing)) ? String(raw.lineSpacing) : '1.75',
                 runningHeader: String(raw.runningHeader || '').slice(0,300),
                 marginStyle: raw.marginStyle === 'standard' ? 'standard' : 'binding',
-                updatedAt: Number(raw.updatedAt) || Date.now(), lastEditedByDevice: String(raw.lastEditedByDevice || '').slice(0,100)
+                researchProject: String(raw.researchProject || '').slice(0,300), updatedAt: Number(raw.updatedAt) || Date.now(), lastEditedByDevice: String(raw.lastEditedByDevice || '').slice(0,100)
             };
         }
 
@@ -2036,8 +2040,8 @@
                     if(draft && Array.isArray(draft.sections)){
                         const esc=v=>String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
                         const paragraphs=v=>esc(v||'[Complete using verified information]').split(/\n/).map(x=>'<p>'+x+'</p>').join('');
-                        const newDoc={id:'doc_'+Date.now(),title:String(draft.title),content:'<h1>'+esc(draft.title)+'</h1>'+paragraphs([draft.type,draft.authors,draft.institution].filter(Boolean).join('\n'))+draft.sections.map(([k,v])=>'<h2>'+esc(k)+'</h2>'+paragraphs(v)).join(''),citations:[],comments:[],citationStyle:'Vancouver',wordGoal:0,lineSpacing:'1.5',updatedAt:Date.now(),researchProject:draft.project};
-                        documents.unshift(newDoc);persistWorkspace(newDoc);openDocument(newDoc.id);localStorage.removeItem('lumina-academic-transfer');
+                        const newDoc={id:'doc_'+Date.now(),title:String(draft.title),content:'<h1>'+esc(draft.title)+'</h1>'+paragraphs([draft.type,draft.authors,draft.institution].filter(Boolean).join('\n'))+draft.sections.filter(([k])=>k!=='References'||!draft.references?.length).map(([k,v])=>'<h2>'+esc(k)+'</h2>'+paragraphs(v)).join(''),citations:(draft.references||[]).map(p=>({id:'cit_'+crypto.randomUUID(),author:String(p.author||''),title:String(p.title||''),year:String(p.year||''),source:String(p.journal||''),url:String(p.doi||'')})),comments:[],citationStyle:'Vancouver',wordGoal:0,lineSpacing:'1.5',updatedAt:Date.now(),researchProject:draft.project};
+                        documents.unshift(newDoc);openDocument(newDoc.id);if(newDoc.citations.length)insertOrUpdateBibliography(true);persistWorkspace(newDoc);localStorage.removeItem('lumina-academic-transfer');
                     }
                 }catch(e){showToast('Academic draft transfer failed');}
             }
@@ -2047,6 +2051,20 @@
             renderDocumentsList();
         }
 
+        function openAcademicTools(){document.getElementById('academic-tools-dialog').showModal();}
+        function openResearchProject(){const doc=documents.find(d=>d.id===activeDocId);if(!doc?.researchProject){document.getElementById('academic-tools-status').textContent='No linked research project.';return;}window.open('./studio.html?workspace=research&project='+encodeURIComponent(doc.researchProject)+'#projects','_blank','noopener');}
+        function refreshAcademicLists(){
+            const existing=editor.querySelector('#lumina-generated-lists');
+            const headings=[...editor.querySelectorAll('h1,h2,h3')].filter(h=>!existing?.contains(h));
+            const captions=[...editor.querySelectorAll('.lumina-caption[data-cap-type]')];
+            const root=document.createElement('div');root.id='lumina-generated-lists';
+            const add=(title,entries)=>{const h=document.createElement('h2');h.textContent=title;root.append(h);const list=document.createElement('ul');for(const text of entries){const li=document.createElement('li');li.textContent=text;list.append(li);}root.append(list);};
+            add('Contents',headings.map(h=>h.textContent.trim()).filter(Boolean));
+            const groups={Figure:[],Table:[]};for(const c of captions){const type=c.dataset.capType;if(!Object.hasOwn(groups,type))continue;const desc=c.textContent.replace(/^\s*(Figure|Table)\s+\d+\s*:\s*/i,'');const n=groups[type].length+1;const strong=document.createElement('strong');strong.textContent=type+' '+n+':';c.replaceChildren(strong,document.createTextNode(' '+desc));groups[type].push(type+' '+n+'. '+desc);}
+            add('List of figures',groups.Figure);add('List of tables',groups.Table);
+            if(existing)existing.replaceWith(root);else if(editor.firstElementChild?.tagName==='H1')editor.firstElementChild.after(root);else editor.prepend(root);
+            saveCurrentDocument();updateOutline();updateStats();document.getElementById('academic-tools-status').textContent='Lists updated. Review in-text references and add final page numbers.';
+        }
         function openRecoveryHistory(){
             const dialog=document.getElementById('recovery-dialog');
             const root=document.getElementById('recovery-versions');root.replaceChildren();
