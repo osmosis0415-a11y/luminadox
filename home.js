@@ -17,4 +17,4 @@ if (typeof window !== 'undefined') {
   }
 }
 
-if(typeof document!=='undefined'){const root=document.getElementById('recentResearch');if(root){let names=[];try{const p=JSON.parse(localStorage.getItem('lumina-studio-projects')||'{}');names=Object.keys(p||{}).slice(-6).reverse();}catch(e){}if(!names.length){const li=document.createElement('li');li.textContent='No saved research projects yet.';root.append(li);}else names.forEach(name=>{const li=document.createElement('li');li.textContent=name;root.append(li);});}}
+if(typeof document!=='undefined'){const root=document.getElementById('recentResearch');if(root){let names=[];try{const p=JSON.parse(localStorage.getItem('lumina-studio-projects')||'{}');names=Object.keys(p||{}).slice(-6).reverse();}catch(e){}if(!names.length){const li=document.createElement('li');li.textContent='No saved research projects yet.';root.append(li);}else names.forEach(name=>{const li=document.createElement('li');const a=document.createElement('a');a.textContent=name;a.href='./studio.html?workspace=research&project='+encodeURIComponent(name)+'#projects';li.append(a);root.append(li);});}}
