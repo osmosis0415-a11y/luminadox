@@ -1,0 +1,18 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const fields=['title','question','objectives','methods'];
+const tasks=['Guide approval','Literature gap verified','Biostatistician review','IEC approval','Consent translations approved','Data security approved','Pilot completed','Analysis plan finalised','STROBE checklist'];
+let state={protocol:{},papers:[],checks:[]};
+try{const stored=JSON.parse(localStorage.getItem('lumina-studio-v1')||'null');if(stored&&typeof stored==='object')state={...state,...stored};}catch(e){}
+function persist(){try{localStorage.setItem('lumina-studio-v1',JSON.stringify(state));$('saved').textContent='Saved on this browser.';}catch(e){$('saved').textContent='Storage failed; export a backup.';}}
+fields.forEach(k=>{if(typeof state.protocol[k]==='string')$(k).value=state.protocol[k];});
+$('save').onclick=()=>{state.protocol=Object.fromEntries(fields.map(k=>[k,$(k).value]));persist();};
+function num(id){return $(id).value.trim()===''?NaN:Number($(id).value);}
+$('calc').onclick=()=>{let p=num('p')/100,q=num('q')/100,l=num('loss')/100,z=$('power').value==='90'?1.2816:.8416,m=(p+q)/2;if(![p,q,l].every(Number.isFinite)||p<=0||p>=1||q<=0||q>=1||p===q||l<0||l>.5){$('sampleout').textContent='Enter distinct exposure percentages between 1 and 99 and loss 0–50%.';return;}let n=Math.ceil((1.96*Math.sqrt(2*m*(1-m))+z*Math.sqrt(p*(1-p)+q*(1-q)))**2/(p-q)**2),adj=Math.ceil(n/(1-l));$('sampleout').textContent=n+' per group before allowance; '+adj+' per group after allowance; '+2*adj+' total.';};
+function renderPapers(){$('papers').replaceChildren();state.papers.forEach((p,i)=>{let li=document.createElement('li');li.textContent=p.author+' | '+p.doi+' | '+p.findings+' ';let b=document.createElement('button');b.textContent='Remove';b.onclick=()=>{state.papers.splice(i,1);persist();renderPapers();};li.append(b);$('papers').append(li);});}
+$('addpaper').onclick=()=>{if(!$('author').value.trim())return;state.papers.push(Object.fromEntries(['author','doi','findings'].map(k=>[k,$(k).value])));persist();renderPapers();['author','doi','findings'].forEach(k=>$(k).value='');};renderPapers();
+for(let i=1;i<=7;i++){for(const kind of ['Wheals','Itch']){let label=document.createElement('label');label.textContent='Day '+i+' '+kind;let select=document.createElement('select');select.id=kind+i;['','0','1','2','3'].forEach(v=>{let o=document.createElement('option');o.value=v;o.textContent=v||'Select';select.append(o);});label.append(select);$('days').append(label);}}
+$('score').onclick=()=>{let v=Array.from($('days').querySelectorAll('select')).map(s=>s.value);$('scoreout').textContent=v.includes('')?'Complete all 14 entries.':'UAS7: '+v.reduce((a,b)=>a+Number(b),0)+' / 42';};
+$('analyse').onclick=()=>{let [a,b,c,d]=['a','b','c','d'].map(num);if(![a,b,c,d].every(x=>Number.isSafeInteger(x)&&x>0)){$('stats').textContent='Enter positive integer counts in all cells.';return;}let or=a*d/(b*c),se=Math.sqrt(1/a+1/b+1/c+1/d);$('stats').textContent='Crude OR '+or.toFixed(3)+'; 95% CI '+Math.exp(Math.log(or)-1.96*se).toFixed(3)+'–'+Math.exp(Math.log(or)+1.96*se).toFixed(3);};
+tasks.forEach((t,i)=>{let label=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!!state.checks[i];c.onchange=()=>{state.checks[i]=c.checked;persist();};label.append(c,document.createTextNode(' '+t));$('checks').append(label);});
+$('export').onclick=()=>{state.protocol=Object.fromEntries(fields.map(k=>[k,$(k).value]));let u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='lumina-research-plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};$('calc').click();$('analyse').click();
