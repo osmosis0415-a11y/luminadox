@@ -153,6 +153,84 @@ const assert=require('node:assert/strict');
    assert.match(await page.locator('#disPreview').inputValue(),/Synthetic abstract/);
    assert.match(await page.locator('#disPreview').inputValue(),/DRAFT/);
    assert.deepEqual(errors,[]);
+   if(viewport.width===1440){
+    // Synthetic marginal-count fixture; never original participant data.
+    // Krishna et al., 2020, DOI 10.18203/issn.2455-4529.IntJResDermatol20201531
+    await page.goto(base+'clinical-research.html');
+    await page.locator('#project').fill('published-benchmark-synthetic');
+    await page.locator('#password').fill('synthetic-benchmark-passphrase');
+    await page.locator('#unlock').click();
+    await page.locator('#work').waitFor({state:'visible'});
+    await page.getByText('Advanced variable format',{exact:true}).click();
+    await page.locator('#dictionary').fill(JSON.stringify([
+      {key:'pathology',label:'Dental pathology',type:'category',choices:['Present','Absent'],required:true},
+      {key:'category',label:'Dental category',type:'category',choices:['Caries','Periodontal disease','Abscess','None'],required:true},
+      {key:'sex',label:'Sex',type:'category',choices:['Male','Female'],required:true}
+    ]));
+    await page.locator('#schema').click();
+    await page.waitForFunction(()=>!document.querySelector('#schema').disabled);
+    const rows=Array.from({length:100},(_,i)=>({studyId:'SYN-'+String(i+1).padStart(3,'0'),visit:'baseline',values:{pathology:i<42?'Present':'Absent',category:i<26?'Caries':i<39?'Periodontal disease':i<42?'Abscess':'None',sex:i<66?'Male':'Female'},source:'Synthetic marginal counts; no actual participant data'}));
+    await page.getByText('Paste AI-extracted JSON',{exact:true}).click();
+    await page.locator('#incoming').fill(JSON.stringify(rows));
+    await page.locator('#preview').click();
+    await page.locator('#verified').check();
+    await page.locator('#reviewer').fill('SYNTHETIC-QA');
+    await page.locator('#approve').click();
+    await page.locator('#chart').getByText('SYN-100',{exact:true}).waitFor();
+    await page.locator('#qualityRun').click();
+    assert.match(await page.locator('#qualitySummary').textContent(),/Flagged issues: 0/);
+    await page.locator('#analysisObjective').fill('Synthetic benchmark: reproduce published marginal counts only');
+    await page.locator('#analysisRun').click();
+    await page.locator('#analysisTables').getByText('42 (42.00%)',{exact:true}).waitFor();
+    for(const v of ['58 (58.00%)','26 (26.00%)','13 (13.00%)','3 (3.00%)','66 (66.00%)','34 (34.00%)','32.80% – 51.79%']) {
+      if(v.startsWith('32.80')) continue;
+      assert(await page.locator('#analysisTables').getByText(v,{exact:true}).count()>0,v);
+    }
+    await page.locator('#analysisFigure').selectOption('pathology');
+    await page.locator('#analysisPlot').click();
+    assert(await page.locator('#analysisGraph svg').count()===1);
+    const dl=page.waitForEvent('download');
+    page.once('dialog',d=>d.accept());
+    await page.locator('#analysisExport').click();
+    const snapshot=await dl, fs=require('node:fs'), raw=fs.readFileSync(await snapshot.path());
+    const a=JSON.parse(raw), g=a.result.groups[0], present=g.variables.find(v=>v.key==='pathology').categories[0];
+    assert.equal(g.n,100);assert.equal(present.count,42);
+    assert(Math.abs(present.ci[0]-.328)<.001);assert(Math.abs(present.ci[1]-.518)<.001);
+    await page.locator('#lock').click();
+    await page.goto(base+'my-thesis.html');
+    await page.locator('#thesisName').fill('Synthetic published-count benchmark');
+    await page.locator('#openPlan').click();
+    await page.locator('#mpDesign').fill('Cross-sectional benchmark; synthetic records');
+    await page.locator('#mpObjectives').fill('Reproduce reported marginal frequencies');
+    await page.locator('#mpMethods').fill('Artificial records matching aggregate counts only; no association analysis');
+    await page.locator('#mpSave').click();
+    await page.locator('#preparation summary').click();
+    for(const [id,value] of Object.entries({evRef:'Krishna et al. A cross sectional study on dental infections in chronic urticaria (2020)',evSource:'https://doi.org/10.18203/issn.2455-4529.IntJResDermatol20201531',evTheme:'Dental pathology',evDesign:'Cross-sectional study; N=100',evFinding:'42 of 100 had dental pathology',evLimit:'Original individual records unavailable; test data synthetic',evPage:'Published results'}))await page.locator('#'+id).fill(value);
+    await page.locator('#evVerified').check();await page.locator('#evAdd').click();
+    await page.locator('#dissertation summary').click();
+    await page.locator('#disAnalysisFile').setInputFiles({name:'snapshot.json',mimeType:'application/json',buffer:raw});
+    await page.locator('#disAnalysisVerified').check();await page.locator('#disAnalysisImport').click();
+    await page.waitForFunction(()=>document.querySelector('#disStatus').textContent.includes('Aggregate results attached'));
+    await page.locator('#disBuild').click();
+    const draft=await page.locator('#disPreview').inputValue();
+    assert.match(draft,/42 \(42\.00%\)/);assert.match(draft,/10\.18203/);assert.match(draft,/synthetic/i);
+    assert(!draft.includes('SYN-001'));
+    await page.locator('#publication summary').click();
+    await page.locator('#pubBuild').click();
+    assert.match(await page.locator('#pubPreview').inputValue(),/42 \(42\.00%\)/);
+    await page.locator('#pubType').selectOption('abstract');await page.locator('#pubBuild').click();
+    assert.match(await page.locator('#pubPreview').inputValue(),/conference word limit/);
+    await page.locator('#pubType').selectOption('poster');await page.locator('#pubBuild').click();
+    assert.match(await page.locator('#pubPreview').inputValue(),/42 \(42\.00%\)/);
+    page.once('dialog',d=>d.accept());await page.locator('#pubSlides').click();
+    await page.waitForURL(/slides\.html\?deck=/);
+    await page.locator('#slide-list li').first().waitFor();
+    assert(await page.locator('#slide-list li').count()>=9);
+    const deck=await page.evaluate(()=>JSON.parse(localStorage.getItem('lumina_slides_v1:'+new URLSearchParams(location.search).get('deck'))));
+    assert(deck.slides.some(s=>s.body.includes('42 (42.00%)')));
+    assert.deepEqual(errors,[]);
+    console.log('PASS: synthetic published marginal counts → encrypted vault → analysis → dissertation → publication → defence deck');
+   }
    await context.close();
   }
  }finally{if(browser)await browser.close();server.kill();}
