@@ -17,39 +17,4 @@ if (typeof window !== 'undefined') {
   }
 }
 
-if (typeof document !== 'undefined') {
-  const carousel = document.querySelector('.bento-slides');
-  const dots = [...document.querySelectorAll('.bento-pagination button')];
-  const slides = [...carousel.children];
-
-  function selectSlide(index) {
-    carousel.scrollTo({
-      left: carousel.clientWidth * index,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-    });
-  }
-
-  dots.forEach((dot, index) => dot.addEventListener('click', () => selectSlide(index)));
-  carousel.addEventListener('keydown', event => {
-    if (event.target !== carousel) return;
-    const current = Math.round(carousel.scrollLeft / carousel.clientWidth);
-    const steps = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1 };
-    if (!Object.hasOwn(steps, event.key)) return;
-    event.preventDefault();
-    selectSlide(Math.max(0, Math.min(slides.length - 1, steps[event.key])));
-  });
-
-  carousel.addEventListener('scroll', () => {
-    const current = Math.round(carousel.scrollLeft / carousel.clientWidth);
-    dots.forEach((dot, index) => {
-      if (index === current) dot.setAttribute('aria-current', 'true');
-      else dot.removeAttribute('aria-current');
-    });
-  }, { passive: true });
-
-  slides.forEach((slide, index) => {
-    slide.addEventListener('focusin', () => {
-      carousel.scrollTo({ left: carousel.clientWidth * index, behavior: 'instant' });
-    });
-  });
-}
+if(typeof document!=='undefined'){const root=document.getElementById('recentResearch');if(root){let names=[];try{const p=JSON.parse(localStorage.getItem('lumina-studio-projects')||'{}');names=Object.keys(p||{}).slice(-6).reverse();}catch(e){}if(!names.length){const li=document.createElement('li');li.textContent='No saved research projects yet.';root.append(li);}else names.forEach(name=>{const li=document.createElement('li');li.textContent=name;root.append(li);});}}
