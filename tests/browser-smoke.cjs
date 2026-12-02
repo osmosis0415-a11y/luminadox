@@ -33,6 +33,26 @@ const assert=require('node:assert/strict');
    assert.match(await page.locator('#notes').inputValue(),/Synthetic reference/);
    await page.reload({waitUntil:'domcontentloaded'});
    assert.match(await page.locator('#notes').inputValue(),/Synthetic reference/);
+   if(viewport.width===1440){
+    const backupPromise=page.waitForEvent('download');
+    await page.locator('#backup').click();
+    const backup=await backupPromise;
+    const fs=require('node:fs');
+    const saved=JSON.parse(fs.readFileSync(await backup.path(),'utf8'));
+    assert.equal(saved.slides.length,30);
+    const exportPromise=page.waitForEvent('download',{timeout:60000});
+    await page.locator('#export').click();
+    const exported=await exportPromise;
+    const path=await exported.path();
+    const bytes=fs.readFileSync(path);
+    assert.equal(bytes.subarray(0,2).toString(),'PK');
+    const {execFileSync}=require('node:child_process');
+    execFileSync('python3',['-c','import zipfile,sys,xml.etree.ElementTree as E; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; names=z.namelist(); assert "ppt/presentation.xml" in names; assert sum(n.startswith("ppt/slides/slide") and n.endswith(".xml") for n in names)==30; [E.fromstring(z.read(n)) for n in names if n.endswith((".xml",".rels"))]',path]);
+    await page.locator('#pptx-import').setInputFiles({name:'seminar.pptx',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation',buffer:bytes});
+    await page.waitForURL(url=>url.searchParams.get('deck')!=='skin-seminar');
+    await page.locator('#slide-list li').first().waitFor();
+    assert.equal(await page.locator('#slide-list li').count(),30);
+   }
    assert.deepEqual(errors,[]);
    await context.close();
   }
