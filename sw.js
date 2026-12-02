@@ -1,5 +1,5 @@
-const CACHE_NAME = 'lumina-docs-shell-v45';
-const APP_SHELL = ['./studio.html', './studio.css', './studio.js', './', './index.html', './docs.html', './thesis-checks.js', './advisor-review.html', './advisor-review.js', './office-import.js', './data.html', './data-tools.js', './data-tools.css', './pdf-review.html', './pdf-review.js', './pdf-review.css', './home.css?v=45', './home.js?v=45', './lumina-design.css?v=readable-1', './lumina-bento.css?v=2', './lumina-design.js', './research-tools.js', './research-ui.js', './research-tools.css', './workspace.html', './workspace.css', './workspace.js?v=2', './workspace-backup.js', './library-store.js', './pdf-tools.html', './organize-pdf.html', './organize-pdf.css', './organize-pdf.js', './pdf-tools.js', './pdf-unlock-worker.js', './vendor/qpdf-0.3.0.js', './slides.html', './slides.css', './slides.js', './slide-canvas.js', './slide-canvas-ui.js', './vendor/pptxgen-3.12.0.min.js', './vendor/pdf-lib-1.17.1.min.js', './vendor/jszip-3.10.1.min.js', './accessibility.css', './accessibility.js', './lumina-storage.js', './vendor/lucide-1.79.0.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'lumina-docs-shell-v46';
+const APP_SHELL = ['./studio.html', './studio.css', './studio.js', './', './index.html', './docs.html', './thesis-checks.js', './advisor-review.html', './advisor-review.js', './office-import.js', './data.html', './data-tools.js', './data-tools.css', './pdf-review.html', './pdf-review.js', './pdf-review.css', './home.css?v=46', './home.js?v=46', './lumina-design.css?v=readable-1', './lumina-bento.css?v=2', './lumina-design.js', './research-tools.js', './research-ui.js', './research-tools.css', './workspace.html', './workspace.css', './workspace.js?v=2', './workspace-backup.js', './library-store.js', './pdf-tools.html', './organize-pdf.html', './organize-pdf.css', './organize-pdf.js', './pdf-tools.js', './pdf-unlock-worker.js', './vendor/qpdf-0.3.0.js', './slides.html', './slides.css', './slides.js', './slide-canvas.js', './slide-canvas-ui.js', './vendor/pptxgen-3.12.0.min.js', './vendor/pdf-lib-1.17.1.min.js', './vendor/jszip-3.10.1.min.js', './accessibility.css', './accessibility.js', './lumina-storage.js', './vendor/lucide-1.79.0.min.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const CDN_HOSTS = new Set(['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com']);
 
 self.addEventListener('install', event => {
@@ -39,7 +39,7 @@ self.addEventListener('fetch', event => {
       if (!shellPage) return;
       event.respondWith((async () => {
         try {
-          const response = await fetch(request);
+          const response = await fetch(request,{cache:'reload'});
           if (response.ok) {
             const cache = await caches.open(CACHE_NAME);
             await cache.put(shellPage, response.clone());
