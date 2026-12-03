@@ -1,6 +1,17 @@
 const {chromium}=require('playwright');
 const {spawn}=require('node:child_process');
 const assert=require('node:assert/strict');
+// Open a <details> panel by its summary text and confirm it is really open.
+// A plain click can be lost on slow CI runners, leaving the panel collapsed.
+async function openDetails(page,summaryText){
+ const details=page.locator('details').filter({has:page.locator('summary',{hasText:summaryText})}).first();
+ for(let attempt=0;attempt<3;attempt++){
+  if(await details.evaluate(d=>d.open))return;
+  await details.locator('summary').first().click();
+  try{await page.waitForFunction(d=>d.open,await details.elementHandle(),{timeout:2000});return;}catch{}
+ }
+ throw new Error('Could not open details panel: '+summaryText);
+}
 (async()=>{
  const server=spawn('python3',['-m','http.server','8765','--bind','127.0.0.1'],{stdio:'ignore'});
  let browser;
@@ -69,13 +80,13 @@ const assert=require('node:assert/strict');
     assert.equal(await page.locator('[data-clinical-panel]:visible').count(),1);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await page.locator('[data-clinical-stage=proforma]').click();
-    await page.getByText('Advanced variable format',{exact:true}).click();
+    await openDetails(page,'Advanced variable format');
     await page.locator('#dictionary').waitFor({state:'visible'});
     await page.locator('#dictionary').fill(JSON.stringify([{key:'age',label:'Age',type:'number',min:18,max:100,required:true}]));
     await page.locator('#schema').click();
     await page.waitForFunction(()=>!document.querySelector('#schema').disabled);
     await page.locator('[data-clinical-stage=entry]').click();
-    await page.getByText('Paste AI-extracted JSON',{exact:true}).click();
+    await openDetails(page,'Paste AI-extracted JSON');
     await page.locator('#incoming').fill(JSON.stringify([{studyId:'TEST-001',visit:'baseline',values:{age:35}}]));
     await page.locator('#preview').click();
     await page.locator('#verified').check();
@@ -188,7 +199,7 @@ const assert=require('node:assert/strict');
     assert.equal(await page.locator('[data-clinical-panel]:visible').count(),1);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await page.locator('[data-clinical-stage=proforma]').click();
-    await page.getByText('Advanced variable format',{exact:true}).click();
+    await openDetails(page,'Advanced variable format');
     await page.locator('#dictionary').fill(JSON.stringify([
       {key:'pathology',label:'Dental pathology',type:'category',choices:['Present','Absent'],required:true},
       {key:'category',label:'Dental category',type:'category',choices:['Caries','Periodontal disease','Abscess','None'],required:true},
@@ -198,7 +209,7 @@ const assert=require('node:assert/strict');
     await page.waitForFunction(()=>!document.querySelector('#schema').disabled);
     const rows=Array.from({length:100},(_,i)=>({studyId:'SYN-'+String(i+1).padStart(3,'0'),visit:'baseline',values:{pathology:i<42?'Present':'Absent',category:i<26?'Caries':i<39?'Periodontal disease':i<42?'Abscess':'None',sex:i<66?'Male':'Female'},source:'Synthetic marginal counts; no actual participant data'}));
     await page.locator('[data-clinical-stage=entry]').click();
-    await page.getByText('Paste AI-extracted JSON',{exact:true}).click();
+    await openDetails(page,'Paste AI-extracted JSON');
     await page.locator('#incoming').fill(JSON.stringify(rows));
     await page.locator('#preview').click();
     await page.locator('#verified').check();
