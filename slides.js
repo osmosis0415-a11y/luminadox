@@ -353,6 +353,46 @@ if (typeof document !== 'undefined') {
     render();
   };
 
+  let audienceWindow=null,castConnection=null,castEpoch=0,presentationTimer=null,presentationStarted=0;
+  function castStatus(message){el('cast-status').textContent=message;}
+  function audiencePayload(){
+    const source=el('show-slide');
+    // Send only the painted audience slide, not the deck, notes or editor.
+    return JSON.stringify({type:'lumina-slide-v1',markup:source.innerHTML,layout:source.dataset.layout,effect:source.dataset.effect,bg:source.style.getPropertyValue('--bg'),fg:source.style.getPropertyValue('--fg'),mark:source.style.getPropertyValue('--mark'),duration:source.style.getPropertyValue('--duration')});
+  }
+  function sendAudience(){
+    if(!dialog.open)return;
+    const payload=audiencePayload();
+    if(audienceWindow&&!audienceWindow.closed)audienceWindow.postMessage(payload,location.origin);
+    if(castConnection?.state==='connected'){try{castConnection.send(payload);}catch(e){castStatus('Could not send this slide to the display. Reconnect or use system casting.');}}
+  }
+  window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===audienceWindow&&event.data?.type==='lumina-audience-ready')sendAudience();});
+  el('audience-open').onclick=()=>{
+    if(audienceWindow&&!audienceWindow.closed){audienceWindow.focus();sendAudience();return;}
+    audienceWindow=window.open('./audience.html','lumina-audience-'+crypto.randomUUID(),'popup,width=960,height=540');
+    castStatus(audienceWindow?'Audience window opened. Select only that window in your browser or system casting menu.':'Popup blocked. Allow popups to open the audience display.');
+  };
+  el('cast-start').onclick=async()=>{
+    if(typeof window.PresentationRequest!=='function'){castStatus('Native presentation connection is unavailable in this browser. Open Audience window and use the browser or device casting menu.');return;}
+    if(castConnection?.state==='connected'){castStatus('A display is already connected.');return;}
+    const token=++castEpoch;el('cast-start').disabled=true;
+    try{
+      const request=new PresentationRequest(new URL('./audience.html',location.href).href);
+      const connection=await request.start();
+      if(token!==castEpoch||!dialog.open){connection.terminate();return;}
+      castConnection=connection;el('cast-stop').disabled=false;
+      const ready=()=>{if(castConnection!==connection)return;castStatus('Display connected. Only the current slide is sent.');sendAudience();};
+      const ended=()=>{if(castConnection!==connection)return;castConnection=null;el('cast-stop').disabled=true;el('cast-start').disabled=false;castStatus('Display disconnected.');};
+      connection.addEventListener('connect',ready);connection.addEventListener('close',ended);connection.addEventListener('terminate',ended);
+      connection.addEventListener('message',event=>{if(event.data==='lumina-audience-ready')ready();});
+      if(connection.state==='connected')ready();else castStatus('Connecting to display…');
+    }catch(e){if(token===castEpoch)castStatus('No display connected. Use the Audience window or system casting menu.');}
+    finally{if(token===castEpoch&&!castConnection)el('cast-start').disabled=false;}
+  };
+  function stopCast(){++castEpoch;const connection=castConnection;castConnection=null;if(connection){try{connection.terminate();}catch{}}el('cast-stop').disabled=true;el('cast-start').disabled=false;}
+  el('cast-stop').onclick=()=>{stopCast();castStatus('Display disconnected.');};
+  function tickPresenter(){const s=Math.floor((Date.now()-presentationStarted)/1000);el('present-timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+  dialog.addEventListener('close',()=>{clearInterval(presentationTimer);stopCast();if(audienceWindow&&!audienceWindow.closed)audienceWindow.close();audienceWindow=null;castStatus('');});
   function showSlide(index) {
     if (index < 0 || index >= deck.slides.length) return;
     presenting = index;
@@ -361,11 +401,13 @@ if (typeof document !== 'undefined') {
     el('previous').disabled = index === 0;
     el('next').disabled = index === deck.slides.length - 1;
     el('present-notes').textContent = deck.slides[index].notes || 'No notes for this slide.';
+    sendAudience();
   }
   el('present').onclick = () => {
     el('present-notes').hidden = true;
     el('toggle-notes').setAttribute('aria-expanded', 'false');
     dialog.showModal();
+    presentationStarted=Date.now();tickPresenter();clearInterval(presentationTimer);presentationTimer=setInterval(tickPresenter,1000);
     showSlide(active);
     el('exit').focus();
   };
