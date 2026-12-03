@@ -353,18 +353,22 @@ if (typeof document !== 'undefined') {
     render();
   };
 
-  let audienceWindow=null,castConnection=null,castEpoch=0,presentationTimer=null,presentationStarted=0;
+  let peer=null,pointerOn=false,pointerLast=0, audienceWindow=null,castConnection=null,castEpoch=0,presentationTimer=null,presentationStarted=0;
   function castStatus(message){el('cast-status').textContent=message;}
   function audiencePayload(){
     const source=el('show-slide');
     // Send only the painted audience slide, not the deck, notes or editor.
-    return JSON.stringify({type:'lumina-slide-v1',markup:source.innerHTML,layout:source.dataset.layout,effect:source.dataset.effect,bg:source.style.getPropertyValue('--bg'),fg:source.style.getPropertyValue('--fg'),mark:source.style.getPropertyValue('--mark'),duration:source.style.getPropertyValue('--duration')});
+    return JSON.stringify({type:'lumina-slide-v1',markup:[...source.children].filter(n=>!n.classList.contains('cast-pointer')).map(n=>n.outerHTML).join(''),layout:source.dataset.layout,effect:source.dataset.effect,bg:source.style.getPropertyValue('--bg'),fg:source.style.getPropertyValue('--fg'),mark:source.style.getPropertyValue('--mark'),duration:source.style.getPropertyValue('--duration')});
+  }
+  function sendPayload(payload){
+    if(audienceWindow&&!audienceWindow.closed)audienceWindow.postMessage(payload,location.origin);
+    if(castConnection?.state==="connected"){try{castConnection.send(payload);}catch{castStatus("Display message failed.");}}
+    if(peer)peer.send(payload);
   }
   function sendAudience(){
     if(!dialog.open)return;
     const payload=audiencePayload();
-    if(audienceWindow&&!audienceWindow.closed)audienceWindow.postMessage(payload,location.origin);
-    if(castConnection?.state==='connected'){try{castConnection.send(payload);}catch(e){castStatus('Could not send this slide to the display. Reconnect or use system casting.');}}
+    sendPayload(payload);
   }
   window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===audienceWindow&&event.data?.type==='lumina-audience-ready')sendAudience();});
   el('audience-open').onclick=()=>{
@@ -391,8 +395,16 @@ if (typeof document !== 'undefined') {
   };
   function stopCast(){++castEpoch;const connection=castConnection;castConnection=null;if(connection){try{connection.terminate();}catch{}}el('cast-stop').disabled=true;el('cast-start').disabled=false;}
   el('cast-stop').onclick=()=>{stopCast();castStatus('Display disconnected.');};
+  function closePeer(){if(peer)peer.close();peer=null;el('peer-offer-text').value='';el('peer-answer-text').value='';}
+  el('peer-offer').onclick=async()=>{closePeer();try{peer=LuminaPeer.create(s=>{castStatus('Browser receiver: '+s);if(s==='connected')sendAudience();},()=>{});el('peer-offer-text').value=await peer.offer();castStatus('Copy the offer to the receiver.');}catch(e){castStatus(e.message);closePeer();}};
+  el('peer-connect').onclick=async()=>{try{if(!peer)throw Error('Create an offer first.');await peer.connect(el('peer-answer-text').value.trim());castStatus('Connecting browser receiver…');}catch(e){castStatus(e.message);}};
+  el('peer-close').onclick=()=>{closePeer();castStatus('Browser receiver disconnected.');};
+  function pointerAt(x,y){const p=el('show-slide');let dot=p.querySelector('.cast-pointer');if(!dot){dot=document.createElement('span');dot.className='cast-pointer';p.append(dot);}dot.hidden=x===null;if(x!==null){dot.style.left=x+'%';dot.style.top=y+'%';}sendPayload(JSON.stringify({type:'lumina-pointer-v1',x,y}));}
+  el('pointer-toggle').onclick=()=>{pointerOn=!pointerOn;el('pointer-toggle').setAttribute('aria-pressed',String(pointerOn));if(!pointerOn)pointerAt(null,null);};
+  el('show-slide').addEventListener('pointermove',e=>{if(!pointerOn||Date.now()-pointerLast<80)return;pointerLast=Date.now();const r=e.currentTarget.getBoundingClientRect();pointerAt(Math.max(0,Math.min(100,100*(e.clientX-r.left)/r.width)),Math.max(0,Math.min(100,100*(e.clientY-r.top)/r.height)));});
+  el('show-slide').addEventListener('pointerleave',()=>{if(pointerOn)pointerAt(null,null);});
   function tickPresenter(){const s=Math.floor((Date.now()-presentationStarted)/1000);el('present-timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
-  dialog.addEventListener('close',()=>{clearInterval(presentationTimer);stopCast();if(audienceWindow&&!audienceWindow.closed)audienceWindow.close();audienceWindow=null;castStatus('');});
+  dialog.addEventListener('close',()=>{clearInterval(presentationTimer);stopCast();closePeer();pointerOn=false;el('pointer-toggle').setAttribute('aria-pressed','false');if(audienceWindow&&!audienceWindow.closed)audienceWindow.close();audienceWindow=null;castStatus('');});
   function showSlide(index) {
     if (index < 0 || index >= deck.slides.length) return;
     presenting = index;
