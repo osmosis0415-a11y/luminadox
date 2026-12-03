@@ -706,11 +706,11 @@
         <button id="more-tools" type="button" aria-expanded="false" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200" onpointerdown="event.preventDefault()" onclick="toggleMoreTools()">More tools</button>
         <!-- Undo / Redo -->
         <div class="flex items-center gap-0.5 pr-1.5 border-r border-slate-200 dark:border-slate-700 shrink-0">
-            <button onpointerdown="event.preventDefault()" onclick="execCmd('undo')" title="Undo (Ctrl+Z)" class="tb-btn p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
-                <i data-lucide="undo-2" class="w-4 h-4"></i>
+            <button onpointerdown="event.preventDefault()" onclick="execCmd('undo')" id="doc-undo" aria-label="Undo" title="Undo (Ctrl+Z)" class="tb-btn p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+                <i data-lucide="undo-2" class="w-4 h-4"></i><span>Undo</span>
             </button>
-            <button onpointerdown="event.preventDefault()" onclick="execCmd('redo')" title="Redo (Ctrl+Y)" class="tb-btn p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
-                <i data-lucide="redo-2" class="w-4 h-4"></i>
+            <button onpointerdown="event.preventDefault()" onclick="execCmd('redo')" id="doc-redo" aria-label="Redo" title="Redo (Ctrl+Y)" class="tb-btn p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+                <i data-lucide="redo-2" class="w-4 h-4"></i><span>Redo</span>
             </button>
         </div>
 
@@ -2571,6 +2571,8 @@
                 showToast('Cannot delete the only document.', 'error');
                 return;
             }
+            const deleting = documents.find(d => d.id === id);
+            if (!deleting || !confirm('Delete document "' + deleting.title + '"? Export a backup first if needed.')) return;
             clearTimeout(pendingDocumentSaves.get(id));
             pendingDocumentSaves.delete(id);
             documents = documents.filter(d => d.id !== id);
@@ -2604,7 +2606,7 @@
                         <p class="text-xs font-semibold truncate">${escapeHtml(doc.title || 'Untitled')}</p>
                         <p class="text-[10px] text-slate-400 mt-0.5">${dateStr}</p>
                     </div>
-                    <button onclick="deleteDocument('${doc.id}', event)" title="Delete" class="opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-400 hover:text-rose-500 transition">
+                    <button onclick="deleteDocument('${doc.id}', event)" aria-label="Delete document" title="Delete document" class="doc-delete p-1 rounded-md hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-400 hover:text-rose-500 transition">
                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     </button>
                 `;
