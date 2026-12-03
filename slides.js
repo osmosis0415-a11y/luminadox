@@ -145,7 +145,18 @@ if (typeof document !== 'undefined') {
   if(params.get('transfer')==='studio'){
     try{const raw=sessionStorage.getItem('lumina-slide-transfer');if(raw){deck=normalizeDeck(JSON.parse(raw));sessionStorage.removeItem('lumina-slide-transfer');}}catch(e){message='Could not import presentation draft.';}
   }
+  const undoStack=[],redoStack=[];let lastHistory=null,restoring=false;
+  function historySnapshot(){return {json:JSON.stringify(deck),active};}
+  function historyButtons(){el('slide-undo').disabled=!undoStack.length;el('slide-redo').disabled=!redoStack.length;}
+  function pushHistory(stack,snapshot){stack.push(snapshot);let bytes=stack.reduce((n,s)=>n+s.json.length,0);while(stack.length>25||bytes>12000000){bytes-=stack.shift().json.length;}}
+  function historyStep(from,to){if(!from.length)return;pushHistory(to,historySnapshot());const previous=from.pop();restoring=true;try{deck=normalizeDeck(JSON.parse(previous.json));active=Math.min(previous.active,deck.slides.length-1);save();render();}finally{restoring=false;historyButtons();}}
+  el('slide-undo').onclick=()=>historyStep(undoStack,redoStack);
+  el('slide-redo').onclick=()=>historyStep(redoStack,undoStack);
+  document.addEventListener('keydown',e=>{if(dialog.open||e.target.closest('input,textarea,select,[contenteditable=true]')||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k==='z'||k==='y'){e.preventDefault();if(k==='y'||e.shiftKey)historyStep(redoStack,undoStack);else historyStep(undoStack,redoStack);}});
   function save() {
+    const now=historySnapshot();
+    if(!restoring&&lastHistory&&lastHistory.json!==now.json){pushHistory(undoStack,lastHistory);redoStack.length=0;}
+    lastHistory=now;historyButtons();
     try {
       localStorage.setItem(storageKey, JSON.stringify({ ...deck, updatedAt: Date.now() }));
       el('save-status').textContent = 'Saved on this device';
@@ -233,6 +244,7 @@ if (typeof document !== 'undefined') {
       button.append(number, thumb);
       button.addEventListener('click', () => {
         active = index;
+        if(lastHistory)lastHistory.active=active;
         render();
         el('slide-list').querySelector('[aria-current=true]')?.focus();
       });
@@ -547,6 +559,7 @@ if (typeof document !== 'undefined') {
     } else if (deckId !== 'original' && message === 'Stored in this browser') {
       try { if (!localStorage.getItem(storageKey)) save(); } catch {}
     }
+    lastHistory=historySnapshot();historyButtons();
     render();
   }
 
