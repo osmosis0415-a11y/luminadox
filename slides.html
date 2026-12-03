@@ -39,7 +39,7 @@
 </header>
   <header class="topbar">
     <label class="deck-name">Presentation <input id="deck-title" maxlength="100" value="Untitled presentation"></label>
-    <div class="actions"><button id="present" class="primary">Present</button><button id="export">Export PowerPoint</button></div>
+    <div class="actions"><button id="slide-undo" disabled title="Undo (Ctrl+Z)">↶ Undo</button><button id="slide-redo" disabled title="Redo (Ctrl+Y)">↷ Redo</button><button id="present" class="primary">Present</button><button id="export">Export PowerPoint</button></div>
   </header>
   <main id="tool-main" tabindex="-1" class="workspace">
     <aside class="sidebar" aria-label="Slide list">
@@ -49,7 +49,7 @@
         <button id="up" aria-label="Move slide up">↑</button>
         <button id="down" aria-label="Move slide down">↓</button>
         <button id="duplicate">Duplicate</button>
-        <button id="remove">Delete</button>
+        <button id="remove" class="danger-action">Delete slide</button>
       </div>
     </aside>
     <section class="stage" aria-label="Slide canvas">
