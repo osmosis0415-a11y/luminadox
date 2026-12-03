@@ -1,1 +1,2 @@
 html,body{margin:0;width:100%;height:100%;background:#101820;color:white;overflow:hidden}body{display:grid;place-items:center}#audience-slide{width:min(100vw,177.7778dvh);aspect-ratio:16/9;border-radius:0;box-shadow:none}#audience-slide>p{padding:1rem}
+#receiver-setup{background:#fff;color:#173d58;padding:24px;width:min(92vw,700px);max-height:90vh;overflow:auto;border-radius:8px}#receiver-setup label{margin:12px 0}#receiver-disconnect{position:fixed;bottom:8px;right:8px;opacity:.55}#receiver-disconnect:hover,#receiver-disconnect:focus{opacity:1}
