@@ -1,0 +1,31 @@
+/* V105–106: screen-only editor chrome; document and slide content untouched. */
+@media screen{
+.lumina-docs #top-header,.lumina-docs #formatting-ribbon,.lumina-docs #status-footer{background:var(--lumina-surface)!important;border-color:var(--lumina-line)!important;box-shadow:none!important}
+.lumina-docs #top-header{min-height:56px;height:auto;padding-block:6px}
+.lumina-docs #doc-title-input{font-size:16px;font-weight:650;min-width:0}
+.lumina-docs #formatting-ribbon{min-height:48px;overflow-x:auto;scrollbar-width:thin;padding:5px 10px}
+.lumina-docs #formatting-ribbon button{min-height:36px}
+.lumina-docs #workspace-scroll{background:var(--lumina-bg)!important;min-width:0}
+.lumina-docs #page-sheet{border-radius:0!important;box-shadow:0 1px 4px #173d5812!important}
+.lumina-docs #editor:focus-visible{outline:none}
+.lumina-docs #editor{overflow-wrap:anywhere}
+.lumina-docs #status-footer{padding-block:5px}
+.lumina-docs #more-tools{font-weight:650}
+.lumina-slides .lumina-shell{padding:0;border-bottom:1px solid var(--lumina-line);background:var(--lumina-surface)}
+.lumina-slides .lumina-shell-inner{border:0;border-radius:0;background:transparent}
+.lumina-slides .topbar{max-width:none;width:100%;margin:0;padding:12px var(--lumina-gutter);border:0;border-bottom:1px solid var(--lumina-line);border-radius:0;background:var(--lumina-surface)}
+.lumina-slides .workspace{max-width:1600px;grid-template-columns:minmax(10rem,13rem) minmax(0,1fr) minmax(16rem,20rem);gap:12px;padding:16px var(--lumina-gutter)}
+.lumina-slides .sidebar,.lumina-slides .inspector,.lumina-slides .stage{border-radius:6px;box-shadow:none;background:var(--lumina-surface);padding:12px;min-width:0}
+.lumina-slides .stage{background:var(--lumina-soft)}
+.lumina-slides .slide{border-radius:2px}
+.lumina-slides #slide-list .thumb{border-radius:5px}
+.lumina-slides .inspector details{border:1px solid var(--lumina-line);border-radius:6px;padding:10px}
+.lumina-slides .inspector summary{cursor:pointer;font-weight:650;min-height:44px;display:list-item;padding:10px 0}
+.lumina-slides .inspector details[open]>:not(summary){margin-top:8px}
+.lumina-slides .inspector :is(input,textarea,select){min-width:0}
+.lumina-slides .slide-actions button{flex:1 1 auto}
+.lumina-slides .options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lumina-slides .file-actions{overflow-wrap:anywhere}
+@media(max-width:1050px){.lumina-slides .workspace{grid-template-columns:10rem minmax(0,1fr)}.lumina-slides .sidebar{grid-row:span 2}.lumina-slides .inspector{grid-column:2}}
+@media(max-width:640px){.lumina-docs #top-header{padding:5px 8px}.lumina-docs #formatting-ribbon button{min-height:44px}.lumina-docs #workspace-scroll{padding:8px!important}.lumina-docs #page-sheet{padding-inline:16px!important}.lumina-slides .workspace{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}.lumina-slides .stage{grid-row:1}.lumina-slides .sidebar{grid-row:auto}.lumina-slides .inspector{grid-column:auto}.lumina-slides #slide-list{display:flex;max-height:none;overflow-x:auto}.lumina-slides #slide-list li{flex:0 0 8rem}.lumina-slides .topbar .actions{width:100%;margin:0}.lumina-slides .actions button{flex:1}.lumina-slides .deck-name{max-width:none;width:100%}.lumina-slides .lumina-shell .lumina-nav{display:flex;flex-wrap:wrap;gap:2px}.lumina-slides .lumina-nav a{flex:1 1 auto;font-size:12px;min-height:44px}}
+}
