@@ -19,7 +19,7 @@ async function openDetails(page,summaryText){
   const base='http://127.0.0.1:8765/';
   for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
   browser=await chromium.launch({headless:true});
-  for(const viewport of [{width:390,height:844},{width:600,height:800},{width:820,height:1180},{width:1440,height:900}]){
+  for(const viewport of [{width:320,height:640},{width:390,height:844},{width:600,height:800},{width:820,height:1180},{width:1440,height:900}]){
    const context=await browser.newContext({viewport,serviceWorkers:'block'});
    const page=await context.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -51,6 +51,22 @@ async function openDetails(page,summaryText){
    await page.reload({waitUntil:'domcontentloaded'});
    assert.match(await page.locator('#notes').inputValue(),/Synthetic reference/);
    if(viewport.width===1440){
+    await page.locator('#present').click();
+    const popupPromise=page.waitForEvent('popup');
+    await page.locator('#audience-open').click();
+    const audience=await popupPromise;
+    await audience.locator('#audience-slide h2').waitFor();
+    assert.equal(await audience.locator('#audience-slide h2').textContent(),await page.locator('#show-slide h2').textContent());
+    assert(!(await audience.locator('body').textContent()).includes('Synthetic reference'));
+    await page.locator('#next').click();
+    await audience.waitForFunction(title=>document.querySelector('#audience-slide h2')?.textContent===title,await page.locator('#show-slide h2').textContent());
+    await page.locator('#pointer-toggle').click();
+    await page.locator('#show-slide').hover({position:{x:50,y:50}});
+    await audience.locator('.cast-pointer').waitFor({state:'visible'});
+    await page.locator('#pointer-toggle').click();
+    await page.locator('#exit').click();
+    assert(await page.locator('#show').isHidden());
+    console.log('PASS: slide-only audience popup, private notes, navigation and pointer');
     const backupPromise=page.waitForEvent('download');
     await page.locator('#backup').click();
     const backup=await backupPromise;
@@ -279,5 +295,6 @@ async function openDetails(page,summaryText){
    }
    await context.close();
   }
+  const offline=await browser.newContext({serviceWorkers:'allow'});const p=await offline.newPage();await p.goto(base);await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);await offline.setOffline(true);await p.goto(base+'my-thesis.html');assert(await p.getByRole('heading',{name:'My Thesis',exact:true}).isVisible());await p.goto(base+'audience.html');assert(await p.locator('#receiver-setup').isVisible());await offline.close();console.log('PASS: offline core navigation');
  }finally{if(browser)await browser.close();server.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
