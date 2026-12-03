@@ -113,9 +113,9 @@
   <dialog id="show" aria-label="Slide presentation">
     <div id="show-slide" class="slide"></div>
     <nav class="show-controls" aria-label="Presentation controls">
-      <button id="previous">Previous</button><span id="counter" aria-live="polite"></span><button id="next">Next</button><button id="toggle-notes" aria-expanded="false">Notes</button><button id="exit">Exit</button>
+      <button id="previous">Previous</button><span id="counter" aria-live="polite"></span><button id="next">Next</button><button id="toggle-notes" aria-expanded="false">Notes</button><button id="audience-open" type="button">Audience window</button><button id="cast-start" type="button">Cast to display</button><button id="cast-stop" type="button" disabled>Disconnect cast</button><button id="exit">Exit</button>
     </nav>
-    <p id="present-notes" hidden></p>
+    <p id="present-notes" hidden></p><p id="cast-status" role="status"></p><p id="present-timer" aria-label="Elapsed presentation time">00:00</p><p>For system casting, open Audience window and select that window or tab in your browser or device casting menu.</p>
   </dialog>
 </body>
 </html>
