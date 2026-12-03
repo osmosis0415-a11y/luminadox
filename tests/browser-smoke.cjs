@@ -40,7 +40,7 @@ async function openDetails(page,summaryText){
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await page.locator('#slide-list li').first().waitFor();
    assert.equal(await page.locator('#slide-list li').count(),30);
-   await page.locator('details').filter({hasText:'Presentation Import Hub'}).locator('summary').click();
+   await openDetails(page,'Presentation Import Hub');
    await page.locator('#hubSource').fill('https://example.com/test');
    await page.locator('#hubOpen').click();
    assert.match(await page.locator('#hubStatus').textContent(),/SlideShare/);

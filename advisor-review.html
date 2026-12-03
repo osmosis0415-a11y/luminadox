@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Advisor review · Lumina Docs</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Share a read-only manuscript with your thesis advisor and collect review notes."><meta property="og:title" content="Advisor review · Lumina Docs"><meta property="og:description" content="Share a read-only manuscript with your thesis advisor and collect review notes."><meta property="og:type" content="website"><meta property="og:image" content="./icon-512.png"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Advisor review · Lumina Docs</title>
 <link rel="stylesheet" href="./lumina-design.css?v=readable-1"><link rel="stylesheet" href="./workspace.css"><script src="./advisor-review.js" defer></script>  <link rel="stylesheet" href="./lumina-bento.css?v=2">
 </head>
 <body class="lumina-app lumina-bento">
@@ -22,6 +22,6 @@
   <label>Open review copy <input id="review-copy" type="file" accept=".json,application/json"></label>
   <p id="review-state" class="tool-status" role="status"></p>
 </div>
-<section id="review-content" hidden><h2 id="review-title"></h2><textarea id="review-text" aria-label="Manuscript text" readonly rows="14" cols="70" style="max-width:100%"></textarea>
+<section id="review-content" hidden><h2 id="review-title"></h2><textarea id="review-text" aria-label="Manuscript text" readonly rows="14" cols="70"></textarea>
 <form id="review-feedback"><label>Your name <input id="reviewer" required maxlength="100"></label><label>Feedback <textarea id="feedback" required maxlength="5000" rows="5"></textarea></label><button type="submit">Download feedback</button></form></section>
 </main></body></html>
