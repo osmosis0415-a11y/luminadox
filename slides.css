@@ -70,3 +70,5 @@ dialog::backdrop{background:#101221ef}
 #freeform-controls,#object-fields{display:grid;gap:.65rem}
 #freeform-controls h3{font-size:.95rem;margin:0}
 .canvas-help{font-size:.78rem;color:#48516c}
+
+.cast-pointer{position:absolute;width:14px;height:14px;border:2px solid white;background:#e32323;border-radius:50%;transform:translate(-50%,-50%);z-index:20;pointer-events:none;box-shadow:0 0 5px #e32323}#pointer-toggle[aria-pressed=true]{background:#a12626;color:white}#peer-panel{margin:8px 0;padding:10px;border:1px solid #67739b;border-radius:5px}#peer-panel textarea{color:#173d58;background:white}#show-slide{touch-action:pan-y}
