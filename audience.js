@@ -19,7 +19,7 @@ function clean(node){
 function receive(raw){
  try{
  if(typeof raw!=='string'||raw.length>24000000)return;
- const p=JSON.parse(raw);if(p.type!=='lumina-slide-v1'||typeof p.markup!=='string')return;
+ const p=JSON.parse(raw);if(p.type==='lumina-pointer-v1'){let dot=target.querySelector('.cast-pointer');if(!dot){dot=document.createElement('span');dot.className='cast-pointer';target.append(dot);}dot.hidden=!Number.isFinite(p.x)||!Number.isFinite(p.y);if(!dot.hidden){dot.style.left=Math.max(0,Math.min(100,p.x))+'%';dot.style.top=Math.max(0,Math.min(100,p.y))+'%';}return;}if(p.type!=='lumina-slide-v1'||typeof p.markup!=='string')return;
  const parsed=new DOMParser().parseFromString(p.markup,'text/html');
  const nodes=Array.from(parsed.body.childNodes,clean);
  target.dataset.layout=['cover','text','bullets','image','freeform'].includes(p.layout)?p.layout:'text';
@@ -36,3 +36,5 @@ if(receiver)receiver.connectionList.then(list=>{
  const attach=connection=>{connection.addEventListener('message',e=>receive(e.data));try{connection.send('lumina-audience-ready');}catch{}};
  list.connections.forEach(attach);list.addEventListener('connectionavailable',e=>attach(e.connection));
 }).catch(()=>{});
+
+let peerReceiver=null;const setup=document.getElementById('receiver-setup'),disconnect=document.getElementById('receiver-disconnect');if(!window.opener&&!receiver){setup.hidden=false;target.hidden=true;document.getElementById('receiver-answer').onclick=async()=>{try{peerReceiver?.close();peerReceiver=LuminaPeer.create(s=>{document.getElementById('receiver-status').textContent=s;if(s==='connected'){setup.hidden=true;target.hidden=false;disconnect.hidden=false;}else if(['failed','closed','disconnected'].includes(s)){setup.hidden=false;target.hidden=true;disconnect.hidden=true;target.replaceChildren();}},receive);document.getElementById('receiver-answer-text').value=await peerReceiver.answer(document.getElementById('receiver-offer').value.trim());}catch(e){document.getElementById('receiver-status').textContent=e.message;}};disconnect.onclick=()=>{peerReceiver?.close();peerReceiver=null;target.replaceChildren();target.hidden=true;setup.hidden=false;disconnect.hidden=true;};}
