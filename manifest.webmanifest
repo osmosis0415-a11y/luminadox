@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Lumina Docs",
-  "short_name": "Lumina Docs",
+  "name": "LuminaDox",
+  "short_name": "LuminaDox",
   "description": "Write documents, build presentations, and organize PDFs in one workspace.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f8fafc",
-  "theme_color": "#4f46e5",
+  "theme_color": "#10284a",
   "icons": [
     {
       "src": "./icon-192.png",
